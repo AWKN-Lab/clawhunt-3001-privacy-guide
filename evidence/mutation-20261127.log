@@ -1,0 +1,67 @@
+guide sha256 before: d59e71bf354b5fe0d2a53cdf32dab361ab65a3a5db22df72682e326b76f1eff5
+=== PHASE A: 原样核对 + 全量 pytest ===
+items=4 mapping_rows=4 placeholders=4 fails=0
+PRIVACY GUIDE CHECK: PASS
+PHASE A checker exit=0
+........................                                                 [100%]
+24 passed in 0.05s
+PHASE A pytest exit=0
+=== PHASE B: 变异（删手机号章节的保存期限行） ===
+items=4 mapping_rows=4 placeholders=4 fails=2
+FAIL: AC1：「手机号」章节缺少「保存期限：」
+FAIL: AC1：「手机号」章节未写明期限
+PRIVACY GUIDE CHECK: FAIL
+PHASE B checker exit=1
+F...F....F.                                                              [100%]
+=================================== FAILURES ===================================
+______ test_item_section_has_purpose_method_retention[\u624b\u673a\u53f7] ______
+
+name = '手机号'
+
+    @pytest.mark.parametrize("name", NAMES)
+    def test_item_section_has_purpose_method_retention(name):
+        section = section_of(GUIDE, name)
+        assert section, f"缺少信息项章节「{name}」"
+        assert "目的" in section, f"「{name}」未写明目的"
+        assert "方式" in section, f"「{name}」未写明方式"
+>       assert "期限" in section, f"「{name}」未写明期限"
+E       AssertionError: 「手机号」未写明期限
+E       assert '期限' in '手机号\n\n- 收集目的：会员身份识别、登录验证与重要通知触达。\n- 使用方式：仅在你注册或登录时，由你主动授权调用 wx.getPhoneNumber 获取；不用于营销电话，不向他人披露。\n- 存储地点：会员空间平台私有化部署的 PostgreSQL 16 会员库，加密存储；不存放于小程序本地。\n\n'
+
+tests/test_ac1_items.py:20: AssertionError
+__________ test_item_section_has_all_four_fields[\u624b\u673a\u53f7] ___________
+
+name = '手机号'
+
+    @pytest.mark.parametrize("name", NAMES)
+    def test_item_section_has_all_four_fields(name):
+        section = section_of(GUIDE, name)
+        assert section, f"缺少信息项章节「{name}」"
+        for field in REQUIRED_FIELDS:
+>           assert field in section, f"「{name}」缺少「{field}」"
+E           AssertionError: 「手机号」缺少「保存期限：」
+E           assert '保存期限：' in '手机号\n\n- 收集目的：会员身份识别、登录验证与重要通知触达。\n- 使用方式：仅在你注册或登录时，由你主动授权调用 wx.getPhoneNumber 获取；不用于营销电话，不向他人披露。\n- 存储地点：会员空间平台私有化部署的 PostgreSQL 16 会员库，加密存储；不存放于小程序本地。\n\n'
+
+tests/test_ac1_items.py:28: AssertionError
+___________________________ test_checker_ac1_passes ____________________________
+
+    def test_checker_ac1_passes():
+>       assert check_ac1(GUIDE, ITEMS) == []
+E       AssertionError: assert ['AC1：「手机号」章节...「手机号」章节未写明期限'] == []
+E         
+E         Left contains 2 more items, first extra item: 'AC1：「手机号」章节缺少「保存期限：」'
+E         Use -v to get more diff
+
+tests/test_ac1_items.py:42: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ac1_items.py::test_item_section_has_purpose_method_retention[\u624b\u673a\u53f7]
+FAILED tests/test_ac1_items.py::test_item_section_has_all_four_fields[\u624b\u673a\u53f7]
+FAILED tests/test_ac1_items.py::test_checker_ac1_passes - AssertionError: ass...
+3 failed, 8 passed in 0.11s
+PHASE B test_ac1 exit=1
+=== PHASE C: 原样全量 pytest 再跑一遍 + 指引 SHA 核对 ===
+........................                                                 [100%]
+24 passed in 0.07s
+PHASE C pytest exit=0
+guide sha256 after: d59e71bf354b5fe0d2a53cdf32dab361ab65a3a5db22df72682e326b76f1eff5
+MUTATION CHECK: PASS

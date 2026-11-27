@@ -1,0 +1,1 @@
+{"mapping":[{"api":"wx.getPhoneNumber","item":"手机号","trigger":"注册或登录时，用户主动授权"},{"api":"wx.getUserProfile","item":"微信昵称与头像","trigger":"完善资料时，用户主动确认授权"},{"api":"wx.getLocation","item":"位置（只用于资源地图且只到街道级）","trigger":"使用资源地图功能时，精度降至街道级"},{"api":"wx.chooseMedia","item":"相册与相机（用于上传名片与图片）","trigger":"用户主动上传名片或图片时"}]}

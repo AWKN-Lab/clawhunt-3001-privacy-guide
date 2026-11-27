@@ -1,3 +1,57 @@
-# clawhunt-3001-privacy-guide
+# 会员空间平台 · 小程序隐私保护指引文本
 
-ClawHunt #3001 (S4-REV-001) sample repository.
+ClawHunt #3001，任务编码 S4-REV-001。最小可验证样品：按微信公众平台《小程序用户隐私保护指引》的填写要求，为会员小程序编写的隐私保护指引文本，以及接口与信息项对照表；附机器可核对的数据表与核对器，三条验收标准全部用测试覆盖。
+
+## 一键复跑
+
+```bash
+bash setup.sh
+```
+
+自测三步：隐私指引核对（AC1/AC2/AC3）→ pytest 全量 → MANIFEST 核验。任一步失败即退出非零。实测：`SELFTEST: PASS`（见 `evidence/selftest-setup-sh-20261127.log`）。
+
+依赖：Python >= 3.11，pytest 9.2.0（见 `requirements.txt`）。setup.sh 找不到能 import pytest 的解释器时会建本地 `.venv` 并安装依赖；`.venv` 不进仓。
+
+## 交付物
+
+- 隐私保护指引文本：`docs/privacy-guide.md`（通俗语言，逐项写明目的、方式、存储地点与期限；联系方式与主体名称使用占位）
+- 接口与信息项对照表：指引内「接口与信息项对照表」一节 + 机器可读版 `data/api-mapping.json`
+- 信息项数据表：`data/privacy-items.json`（4 项：手机号、微信昵称与头像、位置（街道级）、相册与相机）
+- 核对器：`src/privacy_guide/checker.py`（AC1/AC2/AC3 三项核对，标准库实现）、`scripts/check_privacy_guide.py`
+- 变异自证：`scripts/mutation_check.py`（删手机号章节的保存期限行后，核对器与 AC1 测试必须变红）
+- 测试：`tests/`，16 项，全部实跑通过
+- 验收证据：`ACCEPTANCE-EVIDENCE.md`、`evidence/`（原始日志）
+
+## 收集的个人信息（任务描述逐字）
+
+- 手机号
+- 微信昵称与头像
+- 位置（只用于资源地图且只到街道级）
+- 相册与相机（用于上传名片与图片）
+
+每项在指引中各成一节，写明收集目的、使用方式、存储地点与保存期限；保存期限是本样品的起草值（手机号：会员注销后 30 天内删除；昵称头像：注销后删除；位置：会话结束即丢弃，不留存；相册相机：资源删除后 30 天内删除），由核心团队在验收时确认。
+
+## 接口与信息项对照
+
+| 调用的隐私接口 | 对应的信息项 |
+|---|---|
+| wx.getPhoneNumber | 手机号 |
+| wx.getUserProfile | 微信昵称与头像 |
+| wx.getLocation | 位置（只用于资源地图且只到街道级） |
+| wx.chooseMedia | 相册与相机（用于上传名片与图片） |
+
+接口以任务描述列出的信息项为依据映射；wx.getPrivacySetting、wx.openPrivacyContract、wx.requirePrivacyAuthorize、wx.onNeedPrivacyAuthorization 不收集个人信息，指引中已注明，不列入对照表。S3-MINI（会员小程序 v1）尚未交付，本单以任务描述为准；中标后按真实小程序代码复核接口清单，接口有增减时同步更新对照表与数据表。
+
+## 占位说明
+
+指引中的主体名称、联系电话、联系邮箱、联系地址一律写作（主体名称）（联系电话）（联系邮箱）（联系地址）；短信验证码委托处理方写作（短信服务商名称）。核对器 AC3 逐项检查占位存在，并拦截真实手机号、真实邮箱与真实公司名称样式。
+
+## 数据与保密
+
+只用虚构测试数据，交付物不出现客户名称与任何真实个人信息。
+
+## 已知限制
+
+- 本样品不含真实小程序代码审计：接口清单以任务描述为准，真实调用须中标后按 S3-MINI 代码复核。
+- 保存期限为起草值，须核心团队确认后定稿。
+- 占位须在上线前由核心团队替换为真实主体信息；替换后须重跑核对器（AC3 会报占位缺失，属预期行为，见 ACCEPTANCE-EVIDENCE.md）。
